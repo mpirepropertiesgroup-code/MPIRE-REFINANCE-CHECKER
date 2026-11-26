@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>MPIRE REFINANCE CHECKER</title>
+<style>
+:root{--bg:#0b0c0f;--panel:#15171c;--panel2:#1c1f26;--line:#30343d;--red:#d62828;--silver:#c7cbd1;--muted:#9da3ad;--white:#f7f7f8;--green:#39b879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#292126 0,transparent 32%),var(--bg);color:var(--white);font:15px/1.5 Arial,Helvetica,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0 18px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border:2px solid var(--red);border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;box-shadow:inset 0 0 0 2px #ffffff12}.brand b{letter-spacing:2px;font-size:17px}.brand small{display:block;color:var(--silver);letter-spacing:2px;font-size:9px;margin-top:3px}
+.pill{border:1px solid #704040;color:#ffaaaa;padding:6px 10px;border-radius:30px;font-size:11px;letter-spacing:1px}
+.hero{padding:28px 0 22px}.eyebrow{color:#ff6969;letter-spacing:2px;font-weight:bold;font-size:11px}.hero h1{font-size:clamp(27px,5vw,43px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:720px;margin:0}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}.card{background:linear-gradient(145deg,#191b21,#121419);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0004}.card h2{font-size:17px;margin:0 0 16px}.section{border-top:1px solid var(--line);padding-top:16px;margin-top:17px}.section:first-of-type{border:0;padding:0;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--silver)}input,select{width:100%;background:#0d0f13;color:white;border:1px solid #383d47;border-radius:9px;padding:12px;font-size:14px;outline:none}input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 2px #d6282822}.hint{font-size:11px;color:var(--muted)}
+button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:pointer;font-size:14px}.primary{background:linear-gradient(100deg,#b91f27,#e33a3a);color:white;width:100%;margin-top:17px}.secondary{background:#292d35;color:white;border:1px solid #454b56}.result{position:sticky;top:14px}.result-hero{background:linear-gradient(135deg,#8e1820,#d52e36);border-radius:14px;padding:17px;margin-bottom:13px}.result-hero span{font-size:12px;color:#ffe0e0}.result-hero strong{display:block;font-size:clamp(27px,4vw,36px);margin-top:5px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:var(--panel2);border:1px solid #30343d;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:17px;margin-top:5px;overflow-wrap:anywhere}.metric.wide{grid-column:1/-1}
+.breakdown{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;color:var(--silver);font-size:13px}.line b{color:white;text-align:right}.notice{background:#282318;border:1px solid #66502b;color:#f0d9a4;padding:12px;border-radius:10px;font-size:11px;margin-top:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.actions button{width:100%}.agent{margin-top:18px}.footer{text-align:center;color:#747b86;font-size:11px;margin-top:28px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.result{position:static}.wrap{padding:16px 12px 35px}.card{padding:16px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.pill{font-size:9px}.brand b{font-size:14px}}
+@media print{body{background:#fff;color:#111}.wrap{max-width:none}.top,.hero p,.formcard,.actions,.agent,.footer,.pill{display:none!important}.card{background:#fff;color:#111;border:1px solid #bbb;box-shadow:none}.metric{background:#f4f4f4;color:#111}.metric b,.line b{color:#111}.metric small,.line{color:#444}.result-hero{background:#eee;color:#111}.result-hero span{color:#333}.notice{background:#fff8e8;color:#333}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="mark">MP</div><div><b>MPIRE PROPERTIES</b><small>TRUST • VALUE • RESULTS</small></div></div>
+  <div class="pill">AGENT TOOL · REFINANCE</div>
+</header>
+<section class="hero">
+  <div class="eyebrow">PROPERTY FINANCING ESTIMATOR</div>
+  <h1>MPIRE REFINANCE<br><span style="color:#e34a50">CHECKER</span></h1>
+  <p>Alat anggaran awal untuk membantu ejen menilai potensi pembiayaan semula hartanah berdasarkan maklumat yang dimasukkan.</p>
+</section>
+
+<div class="layout">
+<section class="card formcard">
+  <h2>01 · Maklumat hartanah & pembiayaan</h2>
+  <div class="grid">
+    <div class="field full"><label>Nama pelanggan</label><input id="client" placeholder="Contoh: Encik Ahmad"></div>
+    <div class="field full"><label>Alamat / kawasan hartanah</label><input id="address" placeholder="Contoh: Taman ... , Kulim"></div>
+    <div class="field"><label>Jenis hartanah</label><select id="type"><option>Rumah Teres</option><option>Semi-D</option><option>Banglo</option><option>Apartment / Kondominium</option><option>Townhouse</option><option>Kedai / Komersial</option><option>Tanah</option><option>Lain-lain</option></select></div>
+    <div class="field"><label>Status pegangan</label><select id="tenure"><option>Freehold</option><option>Leasehold</option><option>Rezab Melayu</option><option>Strata</option><option>Belum pasti</option></select></div>
+    <div class="field"><label>Anggaran Market Value (RM)</label><input id="mv" type="number" min="0" step="1000" value="400000"></div>
+    <div class="field"><label>Baki pinjaman semasa (RM)</label><input id="balance" type="number" min="0" step="1000" value="180000"></div>
+    <div class="field"><label>Margin pembiayaan (%)</label><input id="margin" type="number" min="1" max="100" step="0.5" value="80"></div>
+    <div class="field"><label>Kadar keuntungan/faedah setahun (%)</label><input id="rate" type="number" min="0" max="30" step="0.05" value="4.2"></div>
+    <div class="field"><label>Tempoh pembiayaan (tahun)</label><input id="years" type="number" min="1" max="40" value="30"></div>
+    <div class="field"><label>Anggaran kos & caj (RM)</label><input id="fees" type="number" min="0" step="500" value="8000"></div>
+    <div class="field"><label>Komitmen bulanan sedia ada (RM)</label><input id="oldMonthly" type="number" min="0" step="50" placeholder="Jika diketahui"></div>
+    <div class="field"><label>No. telefon pelanggan</label><input id="phone" type="tel" placeholder="Contoh: 60123456789"></div>
+  </div>
+
+  <div class="section">
+    <h2>02 · Maklumat ejen</h2>
+    <div class="grid">
+      <div class="field"><label>Nama ejen</label><input id="agent" placeholder="Nama REN"></div>
+      <div class="field"><label>No. REN</label><input id="ren" placeholder="REN XXXXX"></div>
+      <div class="field full"><label>No. WhatsApp ejen (kod negara, tanpa +)</label><input id="wa" placeholder="Contoh: 60123456789"></div>
+    </div>
+  </div>
+  <button class="primary" onclick="calculate()">KIRA ANGGARAN REFINANCE</button>
+  <p class="hint">Masukkan MV berdasarkan sumber yang munasabah. Sistem ini tidak membuat carian atau pengesahan nilai pasaran secara automatik.</p>
+</section>
+
+<aside class="card result">
+  <h2>03 · Hasil anggaran</h2>
+  <div class="result-hero"><span>ANGGARAN TUNAI BERSIH (CASH OUT)</span><strong id="cash">RM 0</strong></div>
+  <div class="metrics">
+    <div class="metric"><small>Anggaran pembiayaan baharu</small><b id="newLoan">RM 0</b></div>
+    <div class="metric"><small>Anggaran ansuran bulanan</small><b id="monthly">RM 0</b></div>
+    <div class="metric"><small>Anggaran MV</small><b id="showMv">RM 0</b></div>
+    <div class="metric"><small>Margin pembiayaan</small><b id="showMargin">0%</b></div>
+    <div class="metric wide"><small>Anggaran baki selepas penyelesaian & kos</small><b id="net">RM 0</b></div>
+  </div>
+  <div class="breakdown">
+    <div class="line"><span>Jumlah pembiayaan baharu</span><b id="bLoan">RM 0</b></div>
+    <div class="line"><span>Tolak baki pinjaman semasa</span><b id="bBalance">− RM 0</b></div>
+    <div class="line"><span>Tolak anggaran kos & caj</span><b id="bFees">− RM 0</b></div>
+    <div class="line"><span>Anggaran tunai bersih</span><b id="bCash">RM 0</b></div>
+  </div>
+  <div class="notice">PENTING: Ini simulasi matematik, bukan tawaran atau kelulusan bank. Nilai hartanah, margin, kadar, tempoh, baki penyelesaian, kos guaman/penilaian, takaful/insurans dan kelayakan pemohon perlu disahkan oleh pihak berkaitan. Cash out negatif bermaksud tiada lebihan tunai berdasarkan input ini.</div>
+  <div class="actions">
+    <button class="secondary" onclick="copySummary()">SALIN RINGKASAN</button>
+    <button class="secondary" onclick="window.print()">CETAK / PDF</button>
+  </div>
+  <div class="agent">
+    <button class="primary" onclick="sendWhatsApp()">HANTAR KE WHATSAPP</button>
+  </div>
+</aside>
+</div>
+<div class="footer">MPIRE PROPERTIES · TRUST • VALUE • RESULTS<br>Internal estimation tool · Not a bank offer or credit approval</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => "RM " + (Number.isFinite(n)?n:0).toLocaleString("en-MY",{maximumFractionDigits:0});
+let lastSummary = "";
+
+function unlock(){
+  if($("pin").value === ACCESS_PIN){$("lock").style.display="none";sessionStorage.setItem("mpire_agent_unlocked","yes");}
+  else {$("pinError").textContent="Kod akses tidak tepat. Sila cuba lagi.";}
+}
+if(sessionStorage.getItem("mpire_agent_unlocked")==="yes") $("lock").style.display="none";
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+
+function val(id){const n=parseFloat($(id).value);return Number.isFinite(n)?n:0;}
+function pmt(principal, annualRate, years){
+  const r=annualRate/100/12, n=years*12;
+  if(principal<=0||n<=0)return 0;
+  if(r===0)return principal/n;
+  return principal*r/(1-Math.pow(1+r,-n));
+}
+function calculate(){
+  const mv=val("mv"), balance=val("balance"), margin=val("margin"), rate=val("rate"), years=val("years"), fees=val("fees");
+  if(mv<=0||margin<=0||margin>100||years<=0){alert("Sila masukkan MV, margin (1–100%) dan tempoh pembiayaan yang sah.");return;}
+  const loan=mv*margin/100, cash=loan-balance-fees, monthly=pmt(loan,rate,years);
+  $("cash").textContent=money(cash);$("newLoan").textContent=money(loan);$("monthly").textContent=money(monthly);
+  $("showMv").textContent=money(mv);$("showMargin").textContent=margin+"%";$("net").textContent=money(cash);
+  $("bLoan").textContent=money(loan);$("bBalance").textContent="− "+money(balance);$("bFees").textContent="− "+money(fees);$("bCash").textContent=money(cash);
+  const status=cash>=0?"Ada lebihan tunai secara anggaran":"Tiada lebihan tunai berdasarkan input";
+  lastSummary=[
+    "MPIRE REFINANCE CHECKER — ANGGARAN AWAL",
+    "Pelanggan: "+($("client").value||"-"),
+    "Hartanah: "+($("address").value||"-"),
+    "Jenis: "+$("type").value+" | Pegangan: "+$("tenure").value,
+    "Anggaran MV: "+money(mv),
+    "Baki pinjaman semasa: "+money(balance),
+    "Margin: "+margin+"%",
+    "Anggaran pembiayaan baharu: "+money(loan),
+    "Anggaran kos & caj: "+money(fees),
+    "Anggaran cash out bersih: "+money(cash),
+    "Kadar: "+rate+"% setahun | Tempoh: "+years+" tahun",
+    "Anggaran ansuran bulanan: "+money(monthly),
+    "Status: "+status,
+    "Ejen: "+($("agent").value||"-")+" ("+($("ren").value||"No. REN tidak diisi")+")",
+    "Nota: Anggaran sahaja, tertakluk kepada penilaian dan kelulusan bank."
+  ].join("\n");
+  localStorage.setItem("mpire_refinance_last",JSON.stringify({mv,balance,margin,rate,years,fees,client:$("client").value,address:$("address").value}));
+}
+function copySummary(){
+  if(!lastSummary)calculate();
+  if(!lastSummary)return;
+  navigator.clipboard?.writeText(lastSummary).then(()=>alert("Ringkasan berjaya disalin.")).catch(()=>prompt("Salin ringkasan ini:",lastSummary));
+}
+function sendWhatsApp(){
+  if(!lastSummary)calculate();
+  if(!lastSummary)return;
+  const phone=($("wa").value||"").replace(/\D/g,"");
+  if(!phone){alert("Sila isi nombor WhatsApp ejen dahulu.");return;}
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastSummary),"_blank","noopener");
+}
+["mv","balance","margin","rate","years","fees"].forEach(id=>$(id).addEventListener("change",()=>{}));
+calculate();
+</script>
+</body>
+</html>
