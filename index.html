@@ -48,6 +48,14 @@ button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:poi
 .bank-disclaimer{background:#282318;border:1px solid #66502b;color:#f0d9a4;padding:12px;border-radius:10px;font-size:11px;margin-top:13px}
 @media(max-width:650px){.bank-grid{grid-template-columns:1fr}.bank-row{align-items:flex-start}}
 
+
+.print-agent{display:none}
+@media print{
+  .print-agent{display:block!important;margin-top:18px;padding:14px;border:1px solid #999;border-radius:8px;color:#111;font-size:12px;line-height:1.7;break-inside:avoid}
+  .print-agent h3{margin:0 0 7px;font-size:14px;color:#111}
+  .print-agent div{margin:2px 0}
+}
+
 </style>
 </head>
 <body>
@@ -113,10 +121,17 @@ button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:poi
     <div class="line"><span>Tolak Agency Fee</span><b id="bAgencyFee">− RM 0</b></div>
     <div class="line"><span>NET CASH OUT</span><b id="bCash">RM 0</b></div>
   </div>
+  <div class="print-agent" id="printAgent">
+    <h3>MAKLUMAT EJEN</h3>
+    <div><strong>Agensi:</strong> <span id="printAgency">-</span></div>
+    <div><strong>Nama ejen:</strong> <span id="printAgentName">-</span></div>
+    <div><strong>No. REN:</strong> <span id="printRen">-</span></div>
+    <div><strong>No. WhatsApp:</strong> <span id="printWa">-</span></div>
+  </div>
   <div class="notice">PENTING: Ini simulasi matematik, bukan tawaran atau kelulusan bank. Nilai hartanah, margin, kadar, tempoh, baki penyelesaian, kos guaman/penilaian, takaful/insurans dan kelayakan pemohon perlu disahkan oleh pihak berkaitan. Agency Fee dikira berdasarkan jumlah pembiayaan baharu (Percentage) atau amaun tetap (Fixed Amount). Jumlah baki semua pinjaman digunakan sekali sahaja dalam pengiraan; jangan masukkan baki yang sama berulang kali. Cash out negatif bermaksud tiada lebihan tunai berdasarkan input ini.</div>
   <div class="actions">
     <button class="secondary" onclick="copySummary()">SALIN RINGKASAN</button>
-    <button class="secondary" onclick="window.print()">CETAK / PDF</button>
+    <button class="secondary" onclick="printReport()">CETAK / PDF</button>
   </div>
   <div class="agent">
     <button class="primary" onclick="sendWhatsApp()">HANTAR KE WHATSAPP</button>
@@ -323,6 +338,17 @@ function copyAuthorization(){
   const text=authorizationText();
   if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>alert("Teks surat berjaya disalin.")).catch(()=>prompt("Salin teks surat:",text));}
   else prompt("Salin teks surat:",text);
+}
+
+
+function printReport(){
+  const get=(id,fallback="-")=>($(id)?.value?.trim()||fallback);
+  $("printAgency").textContent=get("authAgency","MPIRE PROPERTIES / HOMEFIELD REAL ESTATE SDN. BHD.");
+  $("printAgentName").textContent=get("agent");
+  $("printRen").textContent=get("ren");
+  const rawPhone=get("wa");
+  $("printWa").textContent=rawPhone==="-"?"-":(rawPhone.startsWith("+")?rawPhone:"+"+rawPhone);
+  window.print();
 }
 
 </script>
