@@ -21,6 +21,33 @@ button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:poi
 @media(max-width:800px){.layout{grid-template-columns:1fr}.result{position:static}.wrap{padding:16px 12px 35px}.card{padding:16px}}
 @media(max-width:430px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.pill{font-size:9px}.brand b{font-size:14px}}
 @media print{body{background:#fff;color:#111}.wrap{max-width:none}.top,.hero p,.formcard,.actions,.agent,.footer,.pill{display:none!important}.card{background:#fff;color:#111;border:1px solid #bbb;box-shadow:none}.metric{background:#f4f4f4;color:#111}.metric b,.line b{color:#111}.metric small,.line{color:#444}.result-hero{background:#eee;color:#111}.result-hero span{color:#333}.notice{background:#fff8e8;color:#333}}
+
+.document-section{margin-top:20px}
+.doc-group{border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:12px;background:#111318}
+.doc-group h3{margin:0 0 10px;font-size:14px;color:#fff}
+.doc-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.doc-item{display:flex;gap:9px;align-items:flex-start;background:#1b1e25;padding:9px;border-radius:8px;color:var(--silver);font-size:12px}
+.doc-item input{width:auto;margin:2px 0 0;accent-color:var(--red)}
+.doc-note{font-size:11px;color:var(--muted);margin:8px 0 0}
+.doc-progress{font-size:12px;color:#ffaaaa;margin:8px 0}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.auth-grid .field.full{grid-column:1/-1}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.auth-actions button{flex:1;min-width:180px}
+@media(max-width:600px){.doc-list,.auth-grid{grid-template-columns:1fr}.auth-grid .field.full{grid-column:auto}}
+
+
+.bank-section{margin-top:20px}
+.bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bank-panel{background:#111318;border:1px solid var(--line);border-radius:13px;padding:15px}
+.bank-panel h3{margin:0 0 10px;font-size:14px}
+.bank-list{display:grid;gap:8px}
+.bank-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;background:#1b1e25;border-radius:8px;font-size:12px}
+.bank-row a{color:#ff9999;text-decoration:none;font-weight:bold;white-space:nowrap}
+.bank-row a:hover{text-decoration:underline}
+.bank-disclaimer{background:#282318;border:1px solid #66502b;color:#f0d9a4;padding:12px;border-radius:10px;font-size:11px;margin-top:13px}
+@media(max-width:650px){.bank-grid{grid-template-columns:1fr}.bank-row{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -44,12 +71,15 @@ button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:poi
     <div class="field"><label>Jenis hartanah</label><select id="type"><option>Rumah Teres</option><option>Semi-D</option><option>Banglo</option><option>Apartment / Kondominium</option><option>Townhouse</option><option>Kedai / Komersial</option><option>Tanah</option><option>Lain-lain</option></select></div>
     <div class="field"><label>Status pegangan</label><select id="tenure"><option>Freehold</option><option>Leasehold</option><option>Rezab Melayu</option><option>Strata</option><option>Belum pasti</option></select></div>
     <div class="field"><label>Anggaran Market Value (RM)</label><input id="mv" type="number" min="0" step="1000" value="400000"></div>
-    <div class="field"><label>Baki pinjaman semasa (RM)</label><input id="balance" type="number" min="0" step="1000" value="180000"></div>
+    <div class="field"><label>Jumlah keseluruhan baki semua pinjaman sedia ada (RM)</label><input id="balance" type="number" min="0" step="1000" value="180000"><span class="hint">Masukkan jumlah baki semua hutang termasuk pinjaman rumah yang hendak di-refinance, kereta, personal loan, ASB dan pinjaman lain.</span></div>
     <div class="field"><label>Margin pembiayaan (%)</label><input id="margin" type="number" min="1" max="100" step="0.5" value="80"></div>
     <div class="field"><label>Kadar keuntungan/faedah setahun (%)</label><input id="rate" type="number" min="0" max="30" step="0.05" value="4.2"></div>
     <div class="field"><label>Tempoh pembiayaan (tahun)</label><input id="years" type="number" min="1" max="40" value="30"></div>
     <div class="field"><label>Anggaran kos & caj (RM)</label><input id="fees" type="number" min="0" step="500" value="8000"></div>
-    <div class="field"><label>Komitmen bulanan sedia ada (RM)</label><input id="oldMonthly" type="number" min="0" step="50" placeholder="Jika diketahui"></div>
+    <div class="field"><label>Kaedah Agency Fee</label><select id="feeMode" onchange="toggleAgencyFee()"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed Amount (RM)</option></select></div>
+    <div class="field" id="feePercentField"><label>Agency Fee (%) daripada pembiayaan baharu</label><input id="feePercent" type="number" min="0" max="100" step="0.1" value="2"></div>
+    <div class="field" id="feeFixedField" style="display:none"><label>Agency Fee tetap (RM)</label><input id="feeFixed" type="number" min="0" step="100" value="5000"></div>
+    
     <div class="field"><label>No. telefon pelanggan</label><input id="phone" type="tel" placeholder="Contoh: 60123456789"></div>
   </div>
 
@@ -73,15 +103,17 @@ button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:poi
     <div class="metric"><small>Anggaran ansuran bulanan</small><b id="monthly">RM 0</b></div>
     <div class="metric"><small>Anggaran MV</small><b id="showMv">RM 0</b></div>
     <div class="metric"><small>Margin pembiayaan</small><b id="showMargin">0%</b></div>
-    <div class="metric wide"><small>Anggaran baki selepas penyelesaian & kos</small><b id="net">RM 0</b></div>
+    <div class="metric"><small>Agency Fee</small><b id="showAgencyFee">RM 0</b></div>
+    <div class="metric"><small>Net Cash Out</small><b id="net">RM 0</b></div>
   </div>
   <div class="breakdown">
     <div class="line"><span>Jumlah pembiayaan baharu</span><b id="bLoan">RM 0</b></div>
-    <div class="line"><span>Tolak baki pinjaman semasa</span><b id="bBalance">− RM 0</b></div>
+    <div class="line"><span>Tolak jumlah baki semua pinjaman</span><b id="bBalance">− RM 0</b></div>
     <div class="line"><span>Tolak anggaran kos & caj</span><b id="bFees">− RM 0</b></div>
-    <div class="line"><span>Anggaran tunai bersih</span><b id="bCash">RM 0</b></div>
+    <div class="line"><span>Tolak Agency Fee</span><b id="bAgencyFee">− RM 0</b></div>
+    <div class="line"><span>NET CASH OUT</span><b id="bCash">RM 0</b></div>
   </div>
-  <div class="notice">PENTING: Ini simulasi matematik, bukan tawaran atau kelulusan bank. Nilai hartanah, margin, kadar, tempoh, baki penyelesaian, kos guaman/penilaian, takaful/insurans dan kelayakan pemohon perlu disahkan oleh pihak berkaitan. Cash out negatif bermaksud tiada lebihan tunai berdasarkan input ini.</div>
+  <div class="notice">PENTING: Ini simulasi matematik, bukan tawaran atau kelulusan bank. Nilai hartanah, margin, kadar, tempoh, baki penyelesaian, kos guaman/penilaian, takaful/insurans dan kelayakan pemohon perlu disahkan oleh pihak berkaitan. Agency Fee dikira berdasarkan jumlah pembiayaan baharu (Percentage) atau amaun tetap (Fixed Amount). Jumlah baki semua pinjaman digunakan sekali sahaja dalam pengiraan; jangan masukkan baki yang sama berulang kali. Cash out negatif bermaksud tiada lebihan tunai berdasarkan input ini.</div>
   <div class="actions">
     <button class="secondary" onclick="copySummary()">SALIN RINGKASAN</button>
     <button class="secondary" onclick="window.print()">CETAK / PDF</button>
@@ -91,6 +123,107 @@ button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;cursor:poi
   </div>
 </aside>
 </div>
+
+<section class="card document-section">
+  <h2>04 · DOCUMENT CHECKLIST</h2>
+  <p class="hint">Tandakan dokumen yang telah diterima daripada pelanggan. Senarai ini ialah panduan umum; dokumen sebenar bergantung pada jenis hartanah, bank, penilai dan tujuan semakan.</p>
+  <div class="doc-group">
+    <h3>1. DOKUMEN UNTUK SEMAKAN MARKET VALUE (MV)</h3>
+    <div class="doc-list">
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Salinan IC pemilik / pemohon</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Salinan geran / hak milik (jika ada)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Alamat penuh hartanah</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> SPA / Perjanjian Jual Beli terdahulu (jika ada)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Cukai taksiran / cukai pintu terkini (jika diminta)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Cukai tanah / quit rent terkini (jika diminta)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Gambar luar dan dalam hartanah</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Maklumat keluasan tanah dan built-up</label>
+    </div>
+    <p class="doc-note">Nota: Untuk semakan awal, alamat dan butiran hartanah mungkin mencukupi. Penilaian rasmi boleh memerlukan dokumen tambahan dan lawatan tapak.</p>
+  </div>
+  <div class="doc-group">
+    <h3>2. DOKUMEN UNTUK SEMAKAN LOAN / PEMBIAYAAN</h3>
+    <div class="doc-list">
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Salinan IC pemohon</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Slip gaji 3 bulan terkini (pekerja makan gaji)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Penyata bank 3–6 bulan terkini</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Penyata KWSP terkini (jika berkaitan)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Borang EA / BE atau dokumen cukai terkini (jika diminta)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> SSM / dokumen perniagaan (bekerja sendiri)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Dokumen pendapatan perniagaan / akaun (bekerja sendiri)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Penyata baki pinjaman rumah terkini</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Penyata baki pinjaman kereta / personal loan / ASB</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Maklumat komitmen bulanan dan kad kredit</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Dokumen hartanah (geran / SPA / cukai jika diminta)</label>
+      <label class="doc-item"><input type="checkbox" class="doc-check"> Laporan CCRIS / CTOS (jika diminta dan diperoleh secara sah)</label>
+    </div>
+    <p class="doc-note">Nota: Keperluan berbeza mengikut bank, profil pendapatan dan jenis pembiayaan. Dapatkan dokumen melalui saluran yang dibenarkan dan dengan persetujuan pelanggan.</p>
+  </div>
+  <div class="doc-group">
+    <h3>3. LETTER OF AUTHORIZATION (SURAT KEBENARAN)</h3>
+    <p class="hint">Isi maklumat di bawah untuk menjana surat kebenaran pelanggan. Surat ini memberi kebenaran terhad bagi tujuan yang dipilih sahaja.</p>
+    <div class="auth-grid">
+      <div class="field"><label>Nama penuh pelanggan</label><input id="authName" placeholder="Seperti dalam IC"></div>
+      <div class="field"><label>No. IC / Passport</label><input id="authId" placeholder="Nombor pengenalan"></div>
+      <div class="field full"><label>Alamat hartanah</label><input id="authProperty" placeholder="Alamat penuh hartanah"></div>
+      <div class="field"><label>No. hak milik / lot (jika ada)</label><input id="authTitle" placeholder="No. geran / lot"></div>
+      <div class="field"><label>Nama agensi</label><input id="authAgency" value="MPIRE PROPERTIES / HOMEFIELD REAL ESTATE SDN. BHD."></div>
+      <div class="field"><label>Nama ejen yang diberi kuasa</label><input id="authAgent" placeholder="Nama penuh ejen"></div>
+      <div class="field"><label>No. REN ejen</label><input id="authRen" placeholder="REN XXXXX"></div>
+      <div class="field full"><label>Tujuan kebenaran</label>
+        <select id="authPurpose">
+          <option value="Semakan anggaran Market Value (MV) hartanah">Semakan anggaran Market Value (MV) hartanah</option>
+          <option value="Pertanyaan awal berkaitan baki pembiayaan dan kelayakan pembiayaan">Pertanyaan awal berkaitan baki pembiayaan dan kelayakan pembiayaan</option>
+          <option value="Semakan anggaran Market Value (MV) serta pertanyaan awal pembiayaan">Semakan MV serta pertanyaan awal pembiayaan</option>
+        </select>
+      </div>
+      <div class="field"><label>Tarikh surat</label><input id="authDate" type="date"></div>
+      <div class="field"><label>Tempoh kebenaran (pilihan)</label><input id="authValidity" placeholder="Contoh: 30 hari dari tarikh surat"></div>
+    </div>
+    <div class="auth-actions">
+      <button class="secondary" type="button" onclick="printAuthorization()">CETAK LETTER OF AUTHORIZATION</button>
+      <button class="secondary" type="button" onclick="copyAuthorization()">SALIN TEKS SURAT</button>
+    </div>
+    <p class="doc-note">Penting: Surat ini ialah templat umum, bukan pengganti borang kebenaran rasmi bank, institusi kewangan atau penilai. Semak keperluan penerima sebelum digunakan. Surat ini tidak memberi kuasa untuk membuat permohonan, menerima tawaran atau menandatangani dokumen bagi pihak pelanggan.</p>
+  </div>
+  <div class="doc-progress" id="docProgress">0 dokumen ditandakan diterima.</div>
+</section>
+
+
+<section class="card bank-section">
+  <h2>05 · BANK REFERENCE LIST</h2>
+  <p class="hint">Senarai rujukan awal untuk ejen mengenal pasti institusi yang boleh dihubungi bagi pertanyaan refinance atau remortgage di Malaysia.</p>
+  <div class="bank-grid">
+    <div class="bank-panel">
+      <h3>1. BANK UNTUK SEMAKAN REFINANCE</h3>
+      <div class="bank-list">
+        <div class="bank-row"><span>Maybank / Maybank Islamic</span><a href="https://www.maybank2u.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>CIMB / CIMB Islamic</span><a href="https://www.cimb.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Public Bank / Public Islamic Bank</span><a href="https://www.pbebank.com/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>RHB / RHB Islamic</span><a href="https://www.rhbgroup.com/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Hong Leong Bank / Hong Leong Islamic</span><a href="https://www.hlb.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>AmBank / AmBank Islamic</span><a href="https://www.ambank.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Alliance Bank</span><a href="https://www.alliancebank.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Bank Islam Malaysia</span><a href="https://www.bankislam.com/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+      </div>
+    </div>
+    <div class="bank-panel">
+      <h3>2. BANK UNTUK PERTANYAAN REMORTGAGE</h3>
+      <div class="bank-list">
+        <div class="bank-row"><span>Maybank / Maybank Islamic</span><a href="https://www.maybank2u.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>CIMB / CIMB Islamic</span><a href="https://www.cimb.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Public Bank / Public Islamic Bank</span><a href="https://www.pbebank.com/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>RHB / RHB Islamic</span><a href="https://www.rhbgroup.com/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Hong Leong Bank / Hong Leong Islamic</span><a href="https://www.hlb.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>AmBank / AmBank Islamic</span><a href="https://www.ambank.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Alliance Bank</span><a href="https://www.alliancebank.com.my/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+        <div class="bank-row"><span>Bank Islam Malaysia</span><a href="https://www.bankislam.com/" target="_blank" rel="noopener">Laman rasmi ↗</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="bank-disclaimer"><strong>Perhatian untuk ejen:</strong> “Remortgage” lazimnya merujuk kepada pembiayaan menggunakan hartanah yang telah dimiliki sebagai cagaran; ia mungkin diproses oleh bank sebagai refinance, cash-out refinance atau pembiayaan bercagar hartanah, bukan semestinya produk berasingan bernama remortgage. Senarai ini ialah senarai institusi untuk pertanyaan awal, bukan pengesahan bahawa setiap bank menerima semua kes atau menawarkan produk khusus remortgage. Semak terus dengan bank tentang polisi semasa, margin, jenis hartanah, status hak milik, baki pembiayaan, kelayakan pemohon dan sekatan hartanah.</div>
+</section>
+
 <div class="footer">MPIRE PROPERTIES · TRUST • VALUE • RESULTS<br>Internal estimation tool · Not a bank offer or credit approval</div>
 </div>
 
@@ -99,12 +232,7 @@ const $ = id => document.getElementById(id);
 const money = n => "RM " + (Number.isFinite(n)?n:0).toLocaleString("en-MY",{maximumFractionDigits:0});
 let lastSummary = "";
 
-function unlock(){
-  if($("pin").value === ACCESS_PIN){$("lock").style.display="none";sessionStorage.setItem("mpire_agent_unlocked","yes");}
-  else {$("pinError").textContent="Kod akses tidak tepat. Sila cuba lagi.";}
-}
-if(sessionStorage.getItem("mpire_agent_unlocked")==="yes") $("lock").style.display="none";
-$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+
 
 function val(id){const n=parseFloat($(id).value);return Number.isFinite(n)?n:0;}
 function pmt(principal, annualRate, years){
@@ -113,13 +241,28 @@ function pmt(principal, annualRate, years){
   if(r===0)return principal/n;
   return principal*r/(1-Math.pow(1+r,-n));
 }
+function toggleAgencyFee(){
+  const mode=$("feeMode").value;
+  $("feePercentField").style.display=mode==="percentage"?"flex":"none";
+  $("feeFixedField").style.display=mode==="fixed"?"flex":"none";
+  calculate();
+}
 function calculate(){
   const mv=val("mv"), balance=val("balance"), margin=val("margin"), rate=val("rate"), years=val("years"), fees=val("fees");
-  if(mv<=0||margin<=0||margin>100||years<=0){alert("Sila masukkan MV, margin (1–100%) dan tempoh pembiayaan yang sah.");return;}
-  const loan=mv*margin/100, cash=loan-balance-fees, monthly=pmt(loan,rate,years);
+  const feeMode=$("feeMode").value;
+  const feePercent=val("feePercent"), feeFixed=val("feeFixed");
+  if(mv<=0||margin<=0||margin>100||years<=0){return;}
+  if(fees<0||balance<0||rate<0||feePercent<0||feePercent>100||feeFixed<0){alert("Sila semak nilai baki pinjaman, kos, kadar dan Agency Fee.");return;}
+  const loan=mv*margin/100;
+  const agencyFee=feeMode==="percentage" ? loan*feePercent/100 : feeFixed;
+  const cash=loan-balance-fees-agencyFee;
+  const monthly=pmt(loan,rate,years);
   $("cash").textContent=money(cash);$("newLoan").textContent=money(loan);$("monthly").textContent=money(monthly);
   $("showMv").textContent=money(mv);$("showMargin").textContent=margin+"%";$("net").textContent=money(cash);
-  $("bLoan").textContent=money(loan);$("bBalance").textContent="− "+money(balance);$("bFees").textContent="− "+money(fees);$("bCash").textContent=money(cash);
+  $("showAgencyFee").textContent=money(agencyFee);
+  $("bLoan").textContent=money(loan);$("bBalance").textContent="− "+money(balance);$("bFees").textContent="− "+money(fees);
+  $("bAgencyFee").textContent="− "+money(agencyFee);$("bCash").textContent=money(cash);
+  const feeDescription=feeMode==="percentage" ? feePercent+"% daripada pembiayaan baharu ("+money(agencyFee)+")" : "Fixed Amount ("+money(agencyFee)+")";
   const status=cash>=0?"Ada lebihan tunai secara anggaran":"Tiada lebihan tunai berdasarkan input";
   lastSummary=[
     "MPIRE REFINANCE CHECKER — ANGGARAN AWAL",
@@ -127,18 +270,19 @@ function calculate(){
     "Hartanah: "+($("address").value||"-"),
     "Jenis: "+$("type").value+" | Pegangan: "+$("tenure").value,
     "Anggaran MV: "+money(mv),
-    "Baki pinjaman semasa: "+money(balance),
-    "Margin: "+margin+"%",
+    "Jumlah baki semua pinjaman: "+money(balance),
+    "Margin pembiayaan: "+margin+"%",
     "Anggaran pembiayaan baharu: "+money(loan),
     "Anggaran kos & caj: "+money(fees),
-    "Anggaran cash out bersih: "+money(cash),
+    "Agency Fee: "+feeDescription,
+    "NET CASH OUT: "+money(cash),
     "Kadar: "+rate+"% setahun | Tempoh: "+years+" tahun",
     "Anggaran ansuran bulanan: "+money(monthly),
     "Status: "+status,
     "Ejen: "+($("agent").value||"-")+" ("+($("ren").value||"No. REN tidak diisi")+")",
     "Nota: Anggaran sahaja, tertakluk kepada penilaian dan kelulusan bank."
   ].join("\n");
-  localStorage.setItem("mpire_refinance_last",JSON.stringify({mv,balance,margin,rate,years,fees,client:$("client").value,address:$("address").value}));
+  localStorage.setItem("mpire_refinance_last",JSON.stringify({mv,balance,margin,rate,years,fees,feeMode,feePercent,feeFixed,agencyFee,cash,client:$("client").value,address:$("address").value}));
 }
 function copySummary(){
   if(!lastSummary)calculate();
@@ -152,8 +296,34 @@ function sendWhatsApp(){
   if(!phone){alert("Sila isi nombor WhatsApp ejen dahulu.");return;}
   window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastSummary),"_blank","noopener");
 }
-["mv","balance","margin","rate","years","fees"].forEach(id=>$(id).addEventListener("change",()=>{}));
-calculate();
+["mv","balance","margin","rate","years","fees","feePercent","feeFixed"].forEach(id=>$(id).addEventListener("input",calculate));
+["mv","balance","margin","rate","years","fees"].forEach(id=>$(id).addEventListener("input",calculate));
+toggleAgencyFee();
+
+function updateDocProgress(){
+  const all=[...document.querySelectorAll(".doc-check")];
+  const done=all.filter(x=>x.checked).length;
+  const target=$("docProgress");
+  if(target)target.textContent=done+" daripada "+all.length+" dokumen ditandakan diterima.";
+}
+document.querySelectorAll(".doc-check").forEach(x=>x.addEventListener("change",updateDocProgress));
+function authorizationText(){
+  const v=id=>($(id).value||"____________________________");
+  return `SURAT KEBENARAN (LETTER OF AUTHORIZATION)\n\nTarikh: ${v("authDate")}\n\nKepada pihak yang berkenaan,\n\nSaya, ${v("authName")}, No. IC/Passport ${v("authId")}, selaku pemilik / pemohon yang berkaitan dengan hartanah beralamat ${v("authProperty")} (No. hak milik / lot: ${v("authTitle")}), dengan ini memberi kebenaran kepada ${v("authAgent")} (No. REN: ${v("authRen")}) daripada ${v("authAgency")} untuk menjalankan tujuan berikut sahaja:\n\n${$("authPurpose").value}.\n\nKebenaran ini adalah terhad kepada mendapatkan maklumat dan membuat pertanyaan awal yang berkaitan dengan tujuan di atas. Kebenaran ini tidak membenarkan wakil membuat permohonan pembiayaan, menerima tawaran, menandatangani perjanjian atau mengikat saya kepada apa-apa komitmen kewangan.\n\nTempoh kebenaran (jika dinyatakan): ${v("authValidity")}.\n\nSaya mengesahkan bahawa maklumat yang diberikan adalah benar dan saya memahami tujuan kebenaran ini.\n\nYang benar,\n\n\n____________________________\nTandatangan pelanggan\nNama: ${v("authName")}\nNo. IC/Passport: ${v("authId")}\nTarikh: ${v("authDate")}\n\nSaksi (jika diperlukan):\n\n____________________________\nNama:\nNo. IC:\nTarikh:\n\nNota: Penerima boleh meminta format atau dokumen kebenaran rasmi mereka sendiri.`;
+}
+function printAuthorization(){
+  const content=authorizationText().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const w=window.open("","_blank","width=850,height=900");
+  if(!w){alert("Sila benarkan pop-up untuk mencetak surat.");return;}
+  w.document.write(`<!doctype html><html><head><title>Letter of Authorization</title><meta charset="utf-8"><style>body{font:14px/1.7 Arial,sans-serif;color:#111;margin:45px;white-space:pre-wrap}h1{font-size:20px}</style></head><body><h1>LETTER OF AUTHORIZATION</h1>${content}</body></html>`);
+  w.document.close();w.focus();w.print();
+}
+function copyAuthorization(){
+  const text=authorizationText();
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>alert("Teks surat berjaya disalin.")).catch(()=>prompt("Salin teks surat:",text));}
+  else prompt("Salin teks surat:",text);
+}
+
 </script>
 </body>
 </html>
